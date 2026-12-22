@@ -1,5 +1,5 @@
-//! 把 MCP 的结果换成交给 AI 的内容。只取 `content`：文字原样、图片存成 blob。`structuredContent` 大半是同样的内容
-//! 换成 JSON 再说一遍（控件列表整份都在里面），不交。
+//! 把 MCP 的结果换成交给 AI 的内容。取 `content`：文字原样、图片存成 blob。`structuredContent` 大半是同样的内容
+//! 换成 JSON 再说一遍（控件列表整份都在里面），只从里面取文字没有说到的那两样，见 [`footnote`]。
 
 use miyu_ext::{Core, Reply};
 use serde_json::{Value, json};
@@ -33,6 +33,10 @@ pub(crate) fn reply(core: &Core, result: &Value) -> Reply {
     if blocks.is_empty() {
         blocks.push(text("Done. Cua Driver returned no text."));
     }
+    // 截断以后才加：控件列表再长，这一句也不能丢。
+    if let Some(note) = footnote(&result["structuredContent"], &blocks) {
+        blocks.push(text(&note));
+    }
     if failed {
         let said: Vec<&str> = blocks
             .iter()
@@ -46,6 +50,25 @@ pub(crate) fn reply(core: &Core, result: &Value) -> Reply {
 
 fn text(text: &str) -> Value {
     json!({"type": "text", "text": text})
+}
+
+/// Cua 只写在 `structuredContent` 里、AI 又必须知道的话：效果没有核实（文字只说 `Typed 3 character(s)`，看上去像成功了），和它给的
+/// 提示（例如切到前台要先得到用户允许，文字却只说切到前台重试）。文字里已经有的不重复。
+fn footnote(structured: &Value, blocks: &[Value]) -> Option<String> {
+    let unsure = match structured["effect"].as_str() {
+        Some("unverifiable") => "Effect not verified.",
+        Some("suspected_noop") => "This probably had no effect.",
+        _ => "",
+    };
+    let hint = structured["hint"].as_str().unwrap_or_default().trim();
+    let said = blocks
+        .iter()
+        .filter_map(|block| block["text"].as_str())
+        .any(|text| text.contains(hint));
+    let hint = if said { "" } else { hint };
+    let note = format!("{unsure} {hint}");
+    let note = note.trim();
+    (!note.is_empty()).then(|| note.to_string())
 }
 
 /// 图片存不进去时说一句，不让整个结果作废：控件列表可能还在同一份结果里。
@@ -95,7 +118,35 @@ fn shorten(blocks: &mut Vec<Value>) {
 mod tests {
     use serde_json::json;
 
-    use super::{TEXT_LIMIT, shorten, text};
+    use super::{TEXT_LIMIT, footnote, shorten, text};
+
+    #[test]
+    fn an_unverified_effect_and_its_hint_reach_the_model() {
+        let typed = [text("Typed 3 character(s) (via AT-SPI).")];
+        let hint = "The text was delivered but not read back.";
+        assert_eq!(
+            footnote(&json!({"effect": "unverifiable", "hint": hint}), &typed).as_deref(),
+            Some("Effect not verified. The text was delivered but not read back.")
+        );
+        assert_eq!(
+            footnote(&json!({"effect": "suspected_noop"}), &typed).as_deref(),
+            Some("This probably had no effect.")
+        );
+        assert_eq!(
+            footnote(&json!({"effect": "refused", "hint": hint}), &typed).as_deref(),
+            Some(hint),
+            "被拒绝的，文字里已经说了，只补提示"
+        );
+    }
+
+    #[test]
+    fn nothing_is_added_when_the_text_already_says_it() {
+        let blocks = [text("Clicked. Read the window again.")];
+        assert_eq!(footnote(&json!({"effect": "confirmed"}), &blocks), None);
+        assert_eq!(footnote(&json!(null), &blocks), None);
+        let same = json!({"hint": "Read the window again."});
+        assert_eq!(footnote(&same, &blocks), None);
+    }
 
     #[test]
     fn long_text_is_cut_by_characters_across_all_blocks() {
