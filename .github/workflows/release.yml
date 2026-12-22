@@ -1,0 +1,50 @@
+# 发包：推 `v*` 标签（`v` 加上清单里的 `version`）时，一种系统打一个 `.miyu`，传进这个标签的 Release。系统按清单的 `targets`，就是 CI
+# 测过的那三种。包里带清单、技能、程序、本仓库的 `LICENSE` 和第三方许可证清单 `THIRD-PARTY-LICENSES.txt`（`cargo xtask notices`
+# 生成）；Linux 和 Windows 的包另外带 Cua Driver 和它的许可证（`bin/cua/`）。macOS 的包不带：权限只认官方安装的应用。
+# 手动跑（workflow_dispatch）一样编译、打包，不建 Release。
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  # 包编号 computer-use（文件夹名）。
+  pack:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: linux-x86_64
+          - os: macos-latest
+            target: macos-aarch64
+          - os: windows-latest
+            target: windows-x86_64
+    uses: miyu-agent/packages/.github/workflows/pack.yml@main
+    permissions:
+      contents: write
+    with:
+      package: computer-use
+      folder: dist/computer-use
+      target: ${{ matrix.target }}
+      runs-on: ${{ matrix.os }}
+      build: |
+        set -euo pipefail
+        rustup toolchain install
+        cargo build --release --locked --bin miyu-computer-use
+        exe=""
+        if [ "$RUNNER_OS" = Windows ]; then exe=.exe; fi
+        rm -rf dist/computer-use && mkdir -p dist/computer-use/bin
+        cp -R package/computer-use/. dist/computer-use/
+        cp "target/release/miyu-computer-use$exe" dist/computer-use/bin/
+        cp LICENSE THIRD-PARTY-LICENSES.txt dist/computer-use/
+        needs=(package.toml skills/computer-use/SKILL.md "bin/miyu-computer-use$exe" LICENSE THIRD-PARTY-LICENSES.txt)
+        if [ "$RUNNER_OS" != macOS ]; then
+          cargo xtask fetch-cua "$TARGET" dist/computer-use/bin/cua
+          needs+=("bin/cua/cua-driver$exe" bin/cua/LICENSE bin/cua/THIRD_PARTY_NOTICES.md)
+        fi
+        for need in "${needs[@]}"; do
+          [ -f "dist/computer-use/$need" ] || { echo "包里少了 computer-use/$need"; exit 1; }
+        done

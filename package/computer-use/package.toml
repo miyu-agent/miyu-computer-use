@@ -1,0 +1,24 @@
+# 电脑操控（包编号 computer-use，仓库、程序叫 miyu-computer-use）：让 AI 操作桌面应用。登记一件工具 computer，背后是 Cua Driver：Linux、
+# Windows 随包附带，macOS 用官方安装的应用。在 shorinniri 上不登记工具，AI 用它自带的 niri msg agent，怎么用写在技能里。
+
+[package]
+version = "0.1.0"
+# 带本机程序：一种系统一个包文件（.github/workflows/release.yml）。
+targets = ["linux-x86_64", "macos-aarch64", "windows-x86_64"]
+protocol = [1, 1]
+name = { en = "Computer use", zh = "电脑操控" }
+summary = { en = "Lets the AI operate desktop apps, in the background where possible", zh = "让 AI 操作桌面应用，尽量在后台进行" }
+author = "SHORiN-KiWATA"
+upstream = "https://github.com/miyu-agent/miyu-computer-use"
+icon = "mouse-pointer-click"
+
+# 扩展必写：miyu computer-use 印用的是哪个后端、Cua 的版本、程序在不在。
+[command]
+name = "computer-use"
+program = "miyu-computer-use"
+about = { en = "Computer use: show which backend operates this desktop", zh = "电脑操控：查看这台电脑用的是哪个后端" }
+
+[process]
+args = ["serve"]
+# tools：登记 computer。
+capabilities = ["tools"]
