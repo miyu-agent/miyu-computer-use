@@ -49,7 +49,7 @@ cargo xtask licenses                            # check third-party licenses and
 cargo xtask fetch-cua linux-x86_64 <directory>  # download the pinned Cua Driver and verify its SHA-256
 ```
 
-The design and test results are in [docs/设计.md](docs/设计.md) (Chinese). Pushing a tag `v<version>` builds one `.miyu` file for each system.
+The design and test results are in [docs/设计.md](docs/设计.md) (Chinese). Pushing a tag `v<version>` builds one `.miyu` file for each system and puts them in a draft release, which is published after a check.
 
 ## License
 

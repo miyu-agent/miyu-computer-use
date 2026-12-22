@@ -2,6 +2,7 @@
 # 测过的那三种。包里带清单、技能、程序、本仓库的 `LICENSE` 和第三方许可证清单 `THIRD-PARTY-LICENSES.txt`（`cargo xtask notices`
 # 生成）；Linux 和 Windows 的包另外带 Cua Driver 和它的许可证（`bin/cua/`）。macOS 的包不带：权限只认官方安装的应用。
 # 手动跑（workflow_dispatch）一样编译、打包，不建 Release。
+# Release 先是草稿，核对三个系统的文件以后运行 `gh release edit v<版本> --draft=false` 公开。
 name: release
 
 on:
@@ -28,6 +29,8 @@ jobs:
     with:
       package: computer-use
       folder: dist/computer-use
+      # 先建草稿：三个系统的文件传齐、核对以后再公开，不然收录程序可能只收到先传完的那几个。
+      draft: true
       target: ${{ matrix.target }}
       runs-on: ${{ matrix.os }}
       build: |

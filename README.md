@@ -49,7 +49,7 @@ cargo xtask licenses                       # 检查第三方许可证和清单
 cargo xtask fetch-cua linux-x86_64 <目录>  # 下载 cua.toml 里钉住的 Cua Driver，并核对 SHA-256
 ```
 
-设计和实测结论见 [docs/设计.md](docs/设计.md)。推送标签 `v<版本>` 以后，发版流程会为每个系统打包一个 `.miyu` 文件。
+设计和实测结论见 [docs/设计.md](docs/设计.md)。推送标签 `v<版本>` 以后，发版流程会为每个系统打包一个 `.miyu` 文件，放进草稿状态的 Release，核对以后再公开。
 
 ## 许可证
 
