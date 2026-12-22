@@ -128,7 +128,11 @@ fn the_folder_named_after_the_zip_counts_as_outermost() {
         ],
     );
     let written = unpack(&archive, &wanted("windows-x86_64"), &scratch.out()).expect("解得出");
-    assert_eq!(written.len(), 4);
+    assert_eq!(written.len(), 3);
+    assert!(
+        !scratch.out().join("cua-driver-uia.exe").exists(),
+        "Cua 的内部件不带"
+    );
     let license = fs::read_to_string(scratch.out().join("LICENSE")).expect("有");
     assert_eq!(license, "MIT");
 }

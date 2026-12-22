@@ -37,15 +37,15 @@ pub fn fetch(root: &Path, system: &str, to: &Path) -> Result<Vec<PathBuf>, Strin
     unpack(&archive, &wanted(system), to)
 }
 
-/// 这个系统要取出来的文件名。Windows 多一个 `cua-driver-uia.exe`：Cua 的文档说它是默认关着的内部通道，没有在 Windows 上确认
-/// 用不到之前先带着。
+/// 这个系统要取出来的文件名。Windows 的发行包里还有一个 `cua-driver-uia.exe`（22 MB），不带：Cua 写明它是默认关着的内部通道，
+/// 没有对外的用法，在 Windows 11 上去掉它实测过，读窗口、点击、启动应用都不受影响。
 pub(crate) fn wanted(system: &str) -> Vec<&'static str> {
-    let programs: &[&str] = if system.starts_with("windows") {
-        &["cua-driver.exe", "cua-driver-uia.exe"]
+    let program = if system.starts_with("windows") {
+        "cua-driver.exe"
     } else {
-        &["cua-driver"]
+        "cua-driver"
     };
-    programs.iter().chain(&PAPERS).copied().collect()
+    std::iter::once(program).chain(PAPERS).collect()
 }
 
 /// 从 `cua.toml` 的原文里找这个系统的发行包。

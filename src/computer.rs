@@ -162,7 +162,7 @@ fn run(driver: &Driver, name: &str, mut args: Map<String, Value>, call: &Call) -
         rows_only(&mut args);
     }
     match driver.call(name, &args, &|| call.cancelled()) {
-        Ok(result) => content::reply(call.core(), &result),
+        Ok(result) => content::reply(call.core(), name, &result),
         Err(failure) => Reply::failed(explain(failure)),
     }
 }

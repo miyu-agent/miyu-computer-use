@@ -169,12 +169,19 @@ fn long_text_is_cut_and_says_how_much_is_missing() {
 }
 
 #[test]
-fn only_the_content_is_handed_over() {
+fn data_is_handed_over_unless_the_text_already_has_it() {
     let bench = Bench::new("content", "", unhurried());
-    let reply = bench.call("echo", &json!({"text": "x"}));
-    assert_eq!(fine(&reply), "{\"text\":\"x\"}", "文字原样");
-    assert!(!reply.to_string().contains("structuredContent"));
-    assert!(!reply.to_string().contains("secret"), "{reply}");
+    let echoed = fine(&bench.call("echo", &json!({"text": "x"})));
+    assert_eq!(
+        echoed, "{\"text\":\"x\"}\n{\"secret\":\"only in structuredContent\"}",
+        "文字原样，后面附上数据"
+    );
+    let window = fine(&bench.call("get_window_state", &json!({"pid": 7})));
+    assert!(window.contains("\"pid\":7"), "{window}");
+    assert!(
+        !window.contains("secret"),
+        "控件列表文字里已经有了：{window}"
+    );
     let odd = fine(&bench.call("odd", &json!({})));
     assert!(
         odd.contains("inside a resource") && odd.contains("type audio"),

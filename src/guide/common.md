@@ -27,9 +27,15 @@ SCREENSHOTS
 Rows come without a picture. Add "include_screenshot": true when the rows are empty or unclear, or when the look matters: games, canvases and some custom-drawn apps have no rows at all.
 To click a spot in the picture, pass its pixels: click {"pid": P, "window_id": W, "x": 120, "y": 48}. Take a new picture after the window moves or changes size.
 
+WEB PAGES
+
+For a page that doesn't need the user's login, start a separate empty browser: `browser_prepare {"allow_launch": true, "profile": {"mode": "isolated_new"}}`. Bind its window with `get_browser_state {"pid": P, "window_id": W}`, open the page with `browser_navigate` (http and https only), then read with `get_browser_state` and act with `browser_click`, `browser_type`, `browser_select`. Its window opens in front of the user's; after that it works in the background.
+The browser_* tools can't attach to the user's own browser. Work with its window like any other app's.
+The first read of a browser window often shows only its toolbar and tabs, or no rows at all. Wait a second or two and read it again to get the page.
+
 BACKGROUND AND FOREGROUND
 
-Actions go to the window in the background: the user's focus and cursor stay where they are.
+Actions go to the window in the background and leave the user's focus and cursor where they are. An app can still bring itself to the front, mostly while it starts. You are not told when that happens. So never write in your report that the user's focus, mouse or front window was left alone: say what you did and what the window shows.
 "delivery_mode": "foreground" brings the window to the front for that action and can take the user's focus and pointer.
 
 READING THE REPLY
@@ -41,4 +47,4 @@ A stale token or window       Read the window again, or call `list_windows`.
 
 A call that failed halfway may have done its first steps. Look before you repeat it.
 
-More: `get_guide {"topic": "browser"}`; topics are overview, drag, browser, permissions, batching, menus. They write calls as shell commands; use the same names and arguments here.
+More: `get_guide {"topic": "browser"}`; topics are overview, drag, permissions, batching, menus. They write calls as shell commands; use the same names and arguments here.
