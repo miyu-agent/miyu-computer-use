@@ -2,7 +2,7 @@
 # Windows 随包附带，macOS 用官方安装的应用。在 shorinniri 上不登记工具，AI 用它自带的 niri msg agent，怎么用写在技能里。
 
 [package]
-version = "0.1.0"
+version = "0.1.1"
 # 带本机程序：一种系统一个包文件（.github/workflows/release.yml）。
 targets = ["linux-x86_64", "macos-aarch64", "windows-x86_64"]
 protocol = [1, 1]
