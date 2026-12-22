@@ -1,0 +1,11 @@
+# 随包附带的 Cua Driver（https://github.com/trycua/cua，MIT）。升级时改这里，并在三个系统上重新实测。
+version = "0.84.0"
+tag = "cua-driver-rs-v0.84.0"
+
+[linux-x86_64]
+file = "cua-driver-rs-0.84.0-linux-x86_64-cli.tar.gz"
+sha256 = "2d7f02c4b83ae2a08a5bcb3e0b899e665869585f68f14be174c7e24c72e16684"
+
+[windows-x86_64]
+file = "cua-driver-rs-0.84.0-windows-x86_64-cli.zip"
+sha256 = "6f02c9c9968b1219f09c2c89912accabfd81e938dc5b676bf3566eb298c50cb8"

@@ -1,0 +1,63 @@
+[workspace]
+resolver = "3"
+members = [".", "xtask"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+license = "AGPL-3.0-or-later"
+publish = false
+
+[workspace.dependencies]
+serde_json = "1"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+unwrap_used = "deny"
+
+[package]
+name = "miyu-computer-use"
+description = "Miyu 的电脑操控：AI 通过随包附带的 Cua Driver 在后台操作桌面应用"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+default-run = "miyu-computer-use"
+# 测试只有下面写明的那一个；不关掉的话，tests/ 里假 Cua 的 main.rs 也会被当成一个测试。
+autotests = false
+
+[[bin]]
+name = "miyu-computer-use"
+path = "src/main.rs"
+
+# 测试用的假 Cua。写成 bin 是因为只有 bin 才有 CARGO_BIN_EXE_… 告诉测试它在哪，三个系统都一样；发包只编、只拷上面那一个。
+[[bin]]
+name = "fake-cua"
+path = "tests/fake_cua/main.rs"
+test = false
+doc = false
+
+[[test]]
+name = "suite"
+path = "tests/suite/main.rs"
+
+[dependencies]
+# 开发包（miyu-sdk 的 Rust 版）：握手、登记工具、一行一条的收发。只走协议，不依赖核心的 crate。钉一个提交，升级改这里。
+# 比 miyu-ocr 钉的新：那一版在两个会话的调用同号时，打断一个会连另一个一起打断。
+miyu-ext = { git = "https://github.com/miyu-agent/miyu-sdk", rev = "e36dcec4e8b5e34f6e96280e66bd709581dff10a" }
+serde_json.workspace = true
+
+[lints]
+workspace = true
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
